@@ -18,7 +18,7 @@ install_bin() {
   case "$arch" in arm64|aarch64) arch=arm64 ;; x86_64|amd64) arch=x64 ;; esac
   case "$(uname -s)" in
     Darwin) os=macos ;;
-    Linux) os=linux; ldd --version 2>&1 | grep -qi musl && os=musl ;;
+    Linux) os=linux; case "$(ldd --version 2>&1)" in *musl*) os=musl ;; esac ;;
     MINGW*|MSYS*|CYGWIN*) os=windows ;;
     *) os=unknown ;;
   esac

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Uso: fetch.sh [-b chrome|firefox|safari] [-r] URL [opzioni curl...]
-#   -b  browser da impersonare (default: chrome)
-#   -r  mostra il corpo originale, senza convertire l'HTML in testo
+# Usage: fetch.sh [-b chrome|firefox|safari] [-r] URL [curl options...]
+#   -b  browser to impersonate (default: chrome)
+#   -r  print the original body, without converting HTML to text
 set -o pipefail
 umask 077
 
@@ -31,18 +31,18 @@ install_bin() {
     linux-arm64)   target=aarch64-linux-gnu;  sum=edcb1cb8d218a7ed64bd23d6b769e6a1102d4bc8c15d6afac5b946261e0a339c ;;
     musl-x64)      target=x86_64-linux-musl;  sum=aee33c289653a64201fe053545ad52cd3bbd94c7a93424fc08c6db569eb79f4f ;;
     musl-arm64)    target=aarch64-linux-musl; sum=34e49caa81d0c52d2460c30436d54b3030664fa197e53daf5b16e12701e12a7a ;;
-    *) die "piattaforma non supportata: $(uname -s) $(uname -m)" ;;
+    *) die "unsupported platform: $(uname -s) $(uname -m)" ;;
   esac
   file="curl-impersonate-v$VERSION.$target.tar.gz"
-  tmp=$(mktemp -d "$ROOT/install.XXXXXX") || die "cartella temporanea non creata"
+  tmp=$(mktemp -d "$ROOT/install.XXXXXX") || die "could not create a temporary folder"
   curl -fsSL --max-time 120 -o "$tmp/a.tgz" \
     "https://github.com/lexiforest/curl-impersonate/releases/download/v$VERSION/$file" \
-    || { rm -rf "$tmp"; die "download fallito: $file"; }
+    || { rm -rf "$tmp"; die "download failed: $file"; }
   if command -v sha256sum >/dev/null; then actual=$(sha256sum < "$tmp/a.tgz")
   else actual=$(shasum -a 256 < "$tmp/a.tgz"); fi
-  [ "${actual%% *}" = "$sum" ] || { rm -rf "$tmp"; die "SHA-256 non corrispondente, installazione annullata"; }
-  mkdir "$tmp/x" && (cd "$tmp/x" && tar -xzf ../a.tgz) || { rm -rf "$tmp"; die "estrazione fallita"; }
-  mv "$tmp/x" "$BIN_DIR" 2>/dev/null   # se un'altra istanza ha gia' finito, va bene la sua
+  [ "${actual%% *}" = "$sum" ] || { rm -rf "$tmp"; die "SHA-256 mismatch, installation aborted"; }
+  mkdir "$tmp/x" && (cd "$tmp/x" && tar -xzf ../a.tgz) || { rm -rf "$tmp"; die "extraction failed"; }
+  mv "$tmp/x" "$BIN_DIR" 2>/dev/null   # if another instance finished first, its copy is fine
   rm -rf "$tmp"
 }
 
@@ -57,42 +57,42 @@ to_text() {
 
 browser=chrome raw=0
 while getopts "b:r" o; do
-  case $o in b) browser=$OPTARG ;; r) raw=1 ;; *) die "opzione non valida" ;; esac
+  case $o in b) browser=$OPTARG ;; r) raw=1 ;; *) die "invalid option" ;; esac
 done
 shift $((OPTIND - 1))
-url=$1; [ -n "$url" ] || die "uso: fetch.sh [-b chrome|firefox|safari] [-r] URL [opzioni curl...]"
+url=$1; [ -n "$url" ] || die "usage: fetch.sh [-b chrome|firefox|safari] [-r] URL [curl options...]"
 shift
-case "$url" in http://*|https://*) ;; *) die "URL non valido: $url" ;; esac
+case "$url" in http://*|https://*) ;; *) die "invalid URL: $url" ;; esac
 case "$browser" in
   chrome) profile=chrome152 ;;
   firefox) profile=firefox160 ;;
   safari) profile=safari270 ;;
-  *) die "browser sconosciuto: $browser" ;;
+  *) die "unknown browser: $browser" ;;
 esac
 
-mkdir -p "$ROOT/out" || die "impossibile creare $ROOT"
+mkdir -p "$ROOT/out" || die "could not create $ROOT"
 [ -d "$BIN_DIR" ] || install_bin
 exe="$BIN_DIR/curl-impersonate"; [ -f "$exe.exe" ] && exe="$exe.exe"
-[ -f "$exe" ] || die "eseguibile assente in $BIN_DIR"
+[ -f "$exe" ] || die "executable missing from $BIN_DIR"
 find "$ROOT/out" -type f -mtime +1 -delete 2>/dev/null
 
-out=$(mktemp "$ROOT/out/$browser.XXXXXX") || die "file di output non creato"
+out=$(mktemp "$ROOT/out/$browser.XXXXXX") || die "could not create the output file"
 jar="$ROOT/$browser.cookies"; [ -f "$jar" ] || : > "$jar"
 meta=$("$exe" --impersonate "$profile" --compressed -sS -L --max-redirs 10 \
   --proto '=http,https' --connect-timeout 10 --max-time 60 --retry 2 --retry-max-time 60 \
   -b "$jar" -c "$jar" -o "$out" \
-  -w '%{http_code}|%{content_type}|%{url_effective}' "$@" "$url") || die "richiesta fallita (curl $?)"
+  -w '%{http_code}|%{content_type}|%{url_effective}' "$@" "$url") || die "request failed (curl $?)"
 
 code=${meta%%|*}; rest=${meta#*|}; type=${rest%%|*}; final=${rest#*|}
 echo "[HTTP $code] [$type] [$browser] $final"
-echo "[corpo completo: $out]"
+echo "[full body: $out]"
 case "$type" in
-  *html*) if [ $raw = 0 ] && command -v perl >/dev/null; then to_text "$out" > "$out.txt"; out="$out.txt"; echo "[testo estratto: $out]"; fi ;;
+  *html*) if [ $raw = 0 ] && command -v perl >/dev/null; then to_text "$out" > "$out.txt"; out="$out.txt"; echo "[extracted text: $out]"; fi ;;
   text/*|*json*|*xml*|*javascript*|"") ;;
-  *) echo "[contenuto binario non mostrato]"; exit 0 ;;
+  *) echo "[binary content not shown]"; exit 0 ;;
 esac
 size=$(($(wc -c < "$out")))
 echo "---"
 head -c "$MAX_CHARS" "$out"; echo
-[ "$size" -le "$MAX_CHARS" ] || echo "[troncato a $MAX_CHARS di $size byte: il resto e' nel file indicato sopra]"
+[ "$size" -le "$MAX_CHARS" ] || echo "[truncated to $MAX_CHARS of $size bytes: the rest is in the file above]"
 [ "$code" -lt 400 ] 2>/dev/null

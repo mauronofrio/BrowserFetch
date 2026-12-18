@@ -2,27 +2,31 @@
 
 [![Test](https://github.com/mauronofrio/BrowserFetch/actions/workflows/test.yml/badge.svg)](https://github.com/mauronofrio/BrowserFetch/actions/workflows/test.yml)
 
-Skill per Claude Code che scarica le pagine web con il fingerprint TLS e HTTP/2 di un browser reale, al posto del tool interno `WebFetch`. Usa l'eseguibile nativo [curl-impersonate](https://github.com/lexiforest/curl-impersonate): non servono Python o Node.
+[Italiano](README.it.md)
 
-Profili: Chrome 152 (predefinito), Firefox 160, Safari 27.
+A Claude Code plugin that replaces the built-in `WebFetch` tool. It downloads web pages with the TLS and HTTP/2 fingerprint of a real browser, using the native [curl-impersonate](https://github.com/lexiforest/curl-impersonate) executable. No Python or Node required.
 
-## Requisiti
+Profiles: Chrome 152 (default), Firefox 160, Safari 27.
 
-`bash`, `curl` e `tar`. Su Windows li fornisce [Git for Windows](https://git-scm.com/download/win). `perl` è facoltativo e converte l'HTML in testo.
+## Install
 
-## Installazione
-
-In Claude Code (2.1.275 o successivo):
+In Claude Code 2.1.275 or later:
 
 ```
 /plugin install BrowserFetch --marketplace mauronofrio/BrowserFetch
 ```
 
-In alternativa, copia `skills/BrowserFetch` in `~/.claude/skills/`.
+You need `bash`, `curl` and `tar`. On Windows, [Git for Windows](https://git-scm.com/download/win) provides them. `perl` is optional and converts HTML to text.
 
-Il plugin sostituisce `WebFetch`: un hook ne blocca ogni chiamata e indirizza Claude a BrowserFetch. Vale anche per i subagent; quelli che non possono usare la shell non potranno leggere pagine web.
+The plugin includes a hook that blocks every `WebFetch` call and points Claude to BrowserFetch. This also applies to subagents: those without shell access can no longer read web pages. To get `WebFetch` back, disable the plugin.
 
-Se invece copi solo la skill, disattiva `WebFetch` a mano in `~/.claude/settings.json`, conservando le altre impostazioni:
+### Skill only
+
+```
+npx skills add mauronofrio/BrowserFetch
+```
+
+This installs the skill without the hook. To make Claude always use it, deny `WebFetch` in `~/.claude/settings.json`, keeping your other settings:
 
 ```json
 {
@@ -32,22 +36,36 @@ Se invece copi solo la skill, disattiva `WebFetch` a mano in `~/.claude/settings
 }
 ```
 
-## Uso
+## Usage
 
-Chiedi a Claude di leggere un URL, oppure lancia lo script:
+Ask Claude, for example:
+
+- "Read https://example.com and summarize it"
+- "Compare the install instructions on these two pages: ..."
+- "Fetch this page as Firefox and show me the original HTML"
+
+Or run the script yourself:
 
 ```bash
-bash skills/BrowserFetch/scripts/fetch.sh [-b chrome|firefox|safari] [-r] URL [opzioni curl]
+bash skills/BrowserFetch/scripts/fetch.sh [-b chrome|firefox|safari] [-r] URL [curl options]
 ```
 
-Al primo uso lo script scarica l'eseguibile e ne verifica lo SHA-256. Eseguibile, cookie e pagine scaricate stanno in `~/.cache/browser-fetch`.
+## What it downloads and stores
 
-## Limiti
+On first use, the script downloads curl-impersonate 2.4.2 from its GitHub releases and verifies its SHA-256. After that, it only contacts the URLs you ask for and any redirects. The plugin has no telemetry.
 
-- Non esegue JavaScript.
-- Non aggira CAPTCHA o blocchi: Claude si ferma e lo segnala.
-- Testato con GitHub Actions su Windows, macOS e Linux (x64 e ARM64) e su Alpine Linux x64.
+The executable, cookies and downloaded pages are stored in `~/.cache/browser-fetch`. Pages older than one day are deleted on the next use. Cookies stay until you delete that folder.
 
-## Licenza
+## Limits
 
-[MIT](LICENSE). `curl-impersonate` non è incluso nel repo: viene scaricato dal suo progetto, con le proprie licenze.
+- It does not run JavaScript.
+- It does not bypass CAPTCHAs or blocks: Claude is told to stop and report them.
+- Tested with GitHub Actions on Windows, macOS and Linux (x64 and ARM64), and on Alpine Linux x64.
+
+## Support
+
+Report problems in the [issues](https://github.com/mauronofrio/BrowserFetch/issues).
+
+## License
+
+[MIT](LICENSE). `curl-impersonate` is not included in this repository: it is downloaded from its own project, under its own licenses.

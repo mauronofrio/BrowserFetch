@@ -1,6 +1,6 @@
 {
   "name": "BrowserFetch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scarica pagine web con il fingerprint di un browser reale, senza Python",
   "author": { "name": "mauronofrio matarrese" },
   "license": "MIT"

@@ -1,5 +1,7 @@
 # BrowserFetch
 
+[![Test](https://github.com/mauronofrio/BrowserFetch/actions/workflows/test.yml/badge.svg)](https://github.com/mauronofrio/BrowserFetch/actions/workflows/test.yml)
+
 Skill per Claude Code che scarica le pagine web con il fingerprint TLS e HTTP/2 di un browser reale, al posto del tool interno `WebFetch`. Usa l'eseguibile nativo [curl-impersonate](https://github.com/lexiforest/curl-impersonate): non servono Python o Node.
 
 Profili: Chrome 152 (predefinito), Firefox 160, Safari 27.
@@ -44,7 +46,7 @@ Al primo uso lo script scarica l'eseguibile e ne verifica lo SHA-256. Eseguibile
 
 - Non esegue JavaScript.
 - Non aggira CAPTCHA o blocchi: Claude si ferma e lo segnala.
-- Provato su Windows x64. Su macOS, Linux e Windows ARM64 sono stati verificati solo gli archivi, non l'esecuzione.
+- Testato con GitHub Actions su Windows, macOS e Linux (x64 e ARM64) e su Alpine Linux x64.
 
 ## Licenza
 

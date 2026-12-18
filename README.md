@@ -45,3 +45,7 @@ Al primo uso lo script scarica l'eseguibile e ne verifica lo SHA-256. Eseguibile
 - Non esegue JavaScript.
 - Non aggira CAPTCHA o blocchi: Claude si ferma e lo segnala.
 - Provato su Windows x64. Su macOS, Linux e Windows ARM64 sono stati verificati solo gli archivi, non l'esecuzione.
+
+## Licenza
+
+[MIT](LICENSE). `curl-impersonate` non è incluso nel repo: viene scaricato dal suo progetto, con le proprie licenze.

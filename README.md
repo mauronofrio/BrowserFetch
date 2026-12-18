@@ -1,0 +1,47 @@
+# BrowserFetch
+
+Skill per Claude Code che scarica le pagine web con il fingerprint TLS e HTTP/2 di un browser reale, al posto del tool interno `WebFetch`. Usa l'eseguibile nativo [curl-impersonate](https://github.com/lexiforest/curl-impersonate): non servono Python o Node.
+
+Profili: Chrome 152 (predefinito), Firefox 160, Safari 27.
+
+## Requisiti
+
+`bash`, `curl` e `tar`. Su Windows li fornisce [Git for Windows](https://git-scm.com/download/win). `perl` è facoltativo e converte l'HTML in testo.
+
+## Installazione
+
+In Claude Code (2.1.275 o successivo):
+
+```
+/plugin install BrowserFetch --marketplace mauronofrio/BrowserFetch
+```
+
+In alternativa, copia `skills/BrowserFetch` in `~/.claude/skills/`.
+
+Il plugin sostituisce `WebFetch`: un hook ne blocca ogni chiamata e indirizza Claude a BrowserFetch. Vale anche per i subagent; quelli che non possono usare la shell non potranno leggere pagine web.
+
+Se invece copi solo la skill, disattiva `WebFetch` a mano in `~/.claude/settings.json`, conservando le altre impostazioni:
+
+```json
+{
+  "permissions": {
+    "deny": ["WebFetch"]
+  }
+}
+```
+
+## Uso
+
+Chiedi a Claude di leggere un URL, oppure lancia lo script:
+
+```bash
+bash skills/BrowserFetch/scripts/fetch.sh [-b chrome|firefox|safari] [-r] URL [opzioni curl]
+```
+
+Al primo uso lo script scarica l'eseguibile e ne verifica lo SHA-256. Eseguibile, cookie e pagine scaricate stanno in `~/.cache/browser-fetch`.
+
+## Limiti
+
+- Non esegue JavaScript.
+- Non aggira CAPTCHA o blocchi: Claude si ferma e lo segnala.
+- Provato su Windows x64. Su macOS, Linux e Windows ARM64 sono stati verificati solo gli archivi, non l'esecuzione.

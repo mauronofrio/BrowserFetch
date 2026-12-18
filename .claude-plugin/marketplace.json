@@ -1,0 +1,12 @@
+{
+  "name": "BrowserFetch",
+  "description": "Marketplace del plugin BrowserFetch",
+  "owner": { "name": "mauronofrio matarrese" },
+  "plugins": [
+    {
+      "name": "BrowserFetch",
+      "source": "./",
+      "description": "Scarica pagine web con il fingerprint di un browser reale, senza Python"
+    }
+  ]
+}

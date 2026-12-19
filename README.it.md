@@ -10,7 +10,7 @@ Profili: Chrome 152 (predefinito), Firefox 160, Safari 27.
 
 ## Requisiti
 
-`bash`, `curl` e `tar`. Su Windows li fornisce [Git for Windows](https://git-scm.com/download/win). `perl` è facoltativo e converte l'HTML in testo.
+`bash`, `curl` e `tar`. Su Windows li fornisce [Git for Windows](https://git-scm.com/download/win). `perl` converte l'HTML in testo e `pdftotext` estrae il testo dai PDF. Sono entrambi facoltativi e inclusi in Git for Windows. Su macOS e Linux `pdftotext` fa parte di poppler.
 
 ## Installazione
 
@@ -39,8 +39,15 @@ Se invece copi solo la skill, disattiva `WebFetch` a mano in `~/.claude/settings
 Chiedi a Claude di leggere un URL, oppure lancia lo script:
 
 ```bash
-bash skills/BrowserFetch/scripts/fetch.sh [-b chrome|firefox|safari] [-r] URL [opzioni curl]
+bash skills/BrowserFetch/scripts/fetch.sh [-b chrome|firefox|safari] [-r] [-g REGEX | -q] URL [opzioni curl]
 ```
+
+Le pagine oltre 8.000 byte non vengono mostrate per intero: lo script stampa un indice con i numeri di riga e l'inizio, e salva il testo completo su file. Così Claude può filtrare il contenuto prima di leggerlo:
+
+- `-g REGEX` mostra solo le righe corrispondenti, con un po' di contesto.
+- `-q` stampa solo il percorso del file, per filtri su misura con grep o awk.
+
+I PDF vengono convertiti in testo, con un titolo per pagina. Se manca `pdftotext` o il PDF è una scansione, Claude apre il file con lo strumento Read. Lo stesso vale per le immagini.
 
 Al primo uso lo script scarica l'eseguibile e ne verifica lo SHA-256. Eseguibile, cookie e pagine scaricate stanno in `~/.cache/browser-fetch`.
 

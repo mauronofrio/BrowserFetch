@@ -1,6 +1,6 @@
 {
   "name": "BrowserFetch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Fetch web pages with a real browser TLS/HTTP2 fingerprint instead of WebFetch. No Python or Node required.",
   "author": { "name": "mauronofrio matarrese" },
   "license": "MIT"

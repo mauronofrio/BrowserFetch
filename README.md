@@ -16,7 +16,7 @@ In Claude Code 2.1.275 or later:
 /plugin install BrowserFetch --marketplace mauronofrio/BrowserFetch
 ```
 
-You need `bash`, `curl` and `tar`. On Windows, [Git for Windows](https://git-scm.com/download/win) provides them. `perl` is optional and converts HTML to text.
+You need `bash`, `curl` and `tar`. On Windows, [Git for Windows](https://git-scm.com/download/win) provides them. `perl` converts HTML to text and `pdftotext` extracts text from PDFs. Both are optional, and Git for Windows includes them. On macOS and Linux, `pdftotext` comes with poppler.
 
 The plugin includes a hook that blocks every `WebFetch` call and points Claude to BrowserFetch. This also applies to subagents: those without shell access can no longer read web pages. To get `WebFetch` back, disable the plugin.
 
@@ -42,13 +42,25 @@ Ask Claude, for example:
 
 - "Read https://example.com and summarize it"
 - "Compare the install instructions on these two pages: ..."
+- "What does this PDF say about pricing? ..."
 - "Fetch this page as Firefox and show me the original HTML"
 
 Or run the script yourself:
 
 ```bash
-bash skills/BrowserFetch/scripts/fetch.sh [-b chrome|firefox|safari] [-r] URL [curl options]
+bash skills/BrowserFetch/scripts/fetch.sh [-b chrome|firefox|safari] [-r] [-g REGEX | -q] URL [curl options]
 ```
+
+### Long pages
+
+Pages over 8,000 bytes are not printed in full. The script shows an outline with line numbers and the beginning of the page, and saves the full text to a file. This lets Claude filter the content before it enters the context:
+
+- `-g REGEX` prints only the matching lines, with context.
+- `-q` prints only the path of the saved file, for custom filters with grep or awk.
+
+### PDFs and images
+
+PDFs are converted to text, with one heading per page. If `pdftotext` is missing or the PDF is a scan, Claude is told to open the file with its Read tool instead. The same applies to images.
 
 ## What it downloads and stores
 

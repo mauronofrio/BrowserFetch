@@ -33,6 +33,6 @@ jobs:
     container: alpine:latest
     timeout-minutes: 10
     steps:
-      - run: apk add --no-cache bash curl perl
+      - run: apk add --no-cache bash curl perl poppler-utils
       - uses: actions/checkout@v7
       - run: bash tests/smoke.sh

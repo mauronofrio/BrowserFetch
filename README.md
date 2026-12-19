@@ -6,7 +6,10 @@
 
 A Claude Code plugin that replaces the built-in `WebFetch` tool. It downloads web pages with the TLS and HTTP/2 fingerprint of a real browser, using the native [curl-impersonate](https://github.com/lexiforest/curl-impersonate) executable. No Python or Node required.
 
-Profiles: Chrome 152 (default), Firefox 160, Safari 27.
+- **Three browser profiles:** Chrome 152 (default), Firefox 160 and Safari 27, each with its own persistent cookies.
+- **Less text in the context:** long pages are shown as an outline, and Claude can filter them before reading.
+- **PDF support:** text is extracted page by page.
+- **Windows, macOS and Linux:** the right executable is downloaded and verified on first use.
 
 ## Install
 
@@ -16,9 +19,15 @@ In Claude Code 2.1.275 or later:
 /plugin install BrowserFetch --marketplace mauronofrio/BrowserFetch
 ```
 
-You need `bash`, `curl` and `tar`. On Windows, [Git for Windows](https://git-scm.com/download/win) provides them. `perl` converts HTML to text and `pdftotext` extracts text from PDFs. Both are optional, and Git for Windows includes them. On macOS and Linux, `pdftotext` comes with poppler.
+You need `bash`, `curl` and `tar`. On Windows, [Git for Windows](https://git-scm.com/download/win) provides them. `perl` converts HTML to text and `pdftotext` extracts text from PDFs. Both are optional, and Git for Windows includes them. To get `pdftotext` elsewhere, install poppler: `brew install poppler` on macOS, `sudo apt install poppler-utils` on Debian and Ubuntu.
 
 The plugin includes a hook that blocks every `WebFetch` call and points Claude to BrowserFetch. This also applies to subagents: those without shell access can no longer read web pages. To get `WebFetch` back, disable the plugin.
+
+To update, run this in a terminal and restart Claude Code:
+
+```
+claude plugin update BrowserFetch@BrowserFetch
+```
 
 ### Skill only
 

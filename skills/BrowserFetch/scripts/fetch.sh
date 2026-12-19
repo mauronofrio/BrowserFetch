@@ -43,7 +43,7 @@ install_bin() {
   esac
   file="curl-impersonate-v$VERSION.$target.tar.gz"
   tmp=$(mktemp -d "$ROOT/install.XXXXXX") || die "could not create a temporary folder"
-  curl -fsSL --max-time 120 -o "$tmp/a.tgz" \
+  curl -fsSL --connect-timeout 10 --retry 2 --max-time 120 -o "$tmp/a.tgz" \
     "https://github.com/lexiforest/curl-impersonate/releases/download/v$VERSION/$file" \
     || { rm -rf "$tmp"; die "download failed: $file"; }
   if command -v sha256sum >/dev/null; then actual=$(sha256sum < "$tmp/a.tgz")
